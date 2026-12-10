@@ -138,6 +138,10 @@ function(velox_add_library TARGET)
         set(system_dependencies)
         if(Arrow_SOURCE STREQUAL "SYSTEM")
           list(APPEND system_dependencies Arrow lz4 zstd)
+          install(
+            FILES "${PROJECT_SOURCE_DIR}/CMake/VeloxArrowCodecs.cmake"
+            DESTINATION "${package_cmake_dir}"
+          )
         endif()
         if(glog_SOURCE STREQUAL "SYSTEM")
           list(APPEND system_dependencies glog)

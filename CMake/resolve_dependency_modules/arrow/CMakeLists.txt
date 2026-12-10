@@ -14,19 +14,6 @@
 project(Arrow)
 
 if(VELOX_ENABLE_ARROW)
-  if(NOT TARGET lz4::lz4)
-    find_package(lz4 MODULE REQUIRED)
-  endif()
-  if(NOT TARGET Snappy::snappy)
-    find_package(Snappy REQUIRED)
-  endif()
-  if(NOT TARGET ZLIB::ZLIB)
-    find_package(ZLIB REQUIRED)
-  endif()
-  if(NOT TARGET zstd::zstd)
-    find_package(zstd MODULE REQUIRED)
-  endif()
-
   # Avoid issues in finding the boost headers and libraries
   # by setting the BOOST_ROOT to the install prefix.
   # The same logic is used in the setup script-common.sh to install boost.
@@ -119,7 +106,7 @@ if(VELOX_ENABLE_ARROW)
       IMPORTED_LOCATION ${ARROW_LIBDIR}/libarrow_testing.a
       INTERFACE_LINK_LIBRARIES ${ARROW_LIBDIR}/libarrow.a
   )
-  foreach(arrow_target arrow arrow_testing)
-    target_link_libraries(${arrow_target} INTERFACE lz4::lz4 Snappy::snappy ZLIB::ZLIB zstd::zstd)
-  endforeach()
+  # Share the static codec dependencies with the installed-Arrow provider in CMake/FindArrow.cmake.
+  include(VeloxArrowCodecs)
+  velox_link_arrow_codecs(arrow arrow_testing)
 endif()
